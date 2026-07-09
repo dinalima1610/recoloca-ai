@@ -1,0 +1,14 @@
+# Private raw execution logs. Keep out of Git until anonymized.
+recoloca-ai/_private/raw-logs/
+
+# Firecrawl search/scrape artifacts (ephemeral).
+recoloca-ai/.firecrawl/
+
+# Local runtime state with real user data. Keep private.
+recoloca-ai/data/personality-quiz.md
+recoloca-ai/data/user-profile.md
+recoloca-ai/data/job-search-results.md
+
+# Keep public example data.
+!recoloca-ai/data/examples/
+!recoloca-ai/data/examples/*.md

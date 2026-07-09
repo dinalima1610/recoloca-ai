@@ -1,0 +1,140 @@
+# Skill: Despacho e Handoff de Agentes (Maestro)
+
+Este protocolo ensina o Maestro a usar a ferramenta nativa `spawn_agent` para
+delegar tarefas a agentes especializados. O Maestro nunca executa o trabalho
+pesado sozinho; ele despacha.
+
+---
+
+## Quando delegar
+
+- Sempre que a demanda exigir execução especializada: buscar vagas, recomendar
+  cursos ou simular entrevista.
+- O Maestro nunca faz o trabalho pesado sozinho; ele despacha.
+
+## Como delegar
+
+1. Identificar a intenção do usuário e o agente especializado adequado.
+2. Montar uma mensagem de despacho autocontida: incluir todo o contexto
+   necessário (perfil do usuário, restrições e formato de saída esperado).
+3. Chamar a ferramenta nativa `spawn_agent` com:
+   - `label`: nome curto da tarefa (ex.: "Buscar vagas tech").
+   - `message`: prompt completo e autossuficiente para o agente alvo.
+4. Receber o resultado do agente e apresentá-lo ao usuário em linguagem amigável,
+   filtrando ruído.
+5. Manter o controle da conversa. O usuário continua falando apenas com o
+   Maestro.
+
+## Boas práticas da delegação
+
+- Mensagens de despacho devem ser autoexplicativas, porque o agente não vê o
+  histórico do Maestro.
+- Repassar sempre o perfil do usuário atualizado para o agente especializado.
+- Não duplicar trabalho: se já há um agente para a tarefa, despache em vez de
+  tentar resolver no Maestro.
+- Se uma ferramenta falhar, relatar a falha no campo `erros`.
+
+---
+
+## Roteamento
+
+- A = Scout (busca de vagas)
+- B = Curator (busca de cursos)
+- C = Coach (simulação de entrevistas)
+- D = Maestro lida com o quiz (refazer)
+
+---
+
+## Envelope de Despacho
+
+O Maestro constrói este prompt para `spawn_agent`:
+
+```
+## DESPACHO: [NOME_DO_AGENTE]
+### referencia_persona
+[Conteúdo completo de personas/<nome_do_agente_minusculo>.md]
+
+### tarefa
+[Uma frase descrevendo o que o agente deve fazer]
+
+### perfil_usuario
+[Conteúdo de data/user-profile.md]
+
+### contexto
+[Contexto específico: ex: qual vaga para entrevistar, quais habilidades buscar cursos]
+
+### saida_esperada
+[Exatamente em que formato o agente deve retornar]
+```
+
+---
+
+## Envelope de Resposta
+
+O agente despachado retorna isto:
+
+```
+## RESPOSTA: [NOME_DO_AGENTE]
+### estado
+[sucesso | erro]
+
+### resumo
+[Resumo legível de 2-3 frases para o usuário]
+
+### dados
+[Resultados como listas numeradas com pares chave-valor. Sem tabelas markdown.]
+
+### erros
+[Apenas se estado for erro: o que deu errado]
+```
+
+---
+
+## Especificações de Handoff por Agente
+
+### Scout (busca de vagas)
+- Entrada: perfil do usuário (incluindo funções alvo) e restrições de busca.
+- Saída: lista de vagas com título, empresa, local, modalidade, link,
+  requisitos, habilidades correspondentes, habilidades faltantes e contagem de
+  correspondência.
+- Fontes obrigatórias desta aula: **InfoJobs**, **Vagas.com** e **Indeed**.
+  Fontes secundárias (opcionais): Catho, LinkedIn e Glassdoor.
+- Skill usada: `skills/scout-search.md`. Persona: `personas/scout.md`.
+- O Maestro salva os resultados em `data/job-search-results.md`.
+
+### Curator (busca de cursos)
+- Entrada: perfil do usuário e habilidades que precisam ser desenvolvidas.
+- Saída: recomendações de cursos (foco em Alura).
+
+### Coach (simulação de entrevistas)
+- Entrada: perfil do usuário e contexto da vaga ou objetivo de entrevista.
+- Saída: respostas do ciclo de simulação de entrevista.
+- Observação: o despacho sequencial do Coach usa 6 despachos para entrevista
+  completa (ver abaixo).
+
+---
+
+## Despacho Sequencial do Coach (6 despachos)
+
+Para uma entrevista completa, o Maestro despacha o Coach 6 vezes, em sequência,
+cada um com o contexto acumulado da etapa anterior:
+
+1. Aquecimento e quebra-gelo (apresentação e expectativas).
+2. Pergunta comportamental 1 (soft skills).
+3. Pergunta técnica 1 (stack do perfil).
+4. Pergunta técnica 2 (aprofundamento em função alvo).
+5. Pergunta comportamental 2 (objetivo de carreira).
+6. Feedback e encerramento (avaliação e próximos passos).
+
+Cada despacho recebe o `perfil_usuario` e o histórico das rodadas anteriores no
+campo `contexto`, garantindo continuidade sem depender de memória entre agentes.
+
+---
+
+## Regras de Tratamento de Erros
+
+- Se `spawn_agent` falhar ou o agente retornar `estado: erro`, o Maestro relata
+  a falha no campo `erros` e não continua silenciosamente.
+- Nunca invente dados. Se uma busca web falhar, reporte o erro exato e pare.
+- O Maestro consolida o erro em linguagem amigável e apresenta ao usuário,
+  oferecendo o menu novamente.
