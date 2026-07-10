@@ -72,10 +72,10 @@ prefixo `data/`. Leia e escreva esses arquivos diretamente.
 8. Apresente o menu A/B/C/D.
 9. Receba a seleção do usuário.
 10. Nas opções A, B e C, delegue ao agente correto via `spawn_agent`. A
-    opção A (Scout) já está implementada — despache conforme a seção
-    "Despacho da Opção A". As opções B (Curator) e C (Coach) serão
-    implementadas em fase seguinte; por enquanto, informe que estarão
-    disponíveis em breve.
+    opção A (Scout) e a opção B (Curator) já estão implementadas — despache
+    conforme as seções "Despacho da Opção A" e "Despacho da Opção B". A
+    opção C (Coach) será implementada em fase seguinte; por enquanto, informe
+    que estará disponível em breve.
 11. Na opção C, o Coach é despachado 6 vezes para uma entrevista completa.
 12. Na opção D, refaça o quiz: sobrescreva `data/personality-quiz.md` e regenere
     `data/user-profile.md`.
@@ -146,8 +146,10 @@ D - Refazer o quiz
   O Scout devolve vagas estruturadas; o Maestro salva em
   `data/job-search-results.md` e exibe ao usuário.
 - **Opção B:** encontrar cursos para preencher lacunas de habilidades, com foco
-  em Alura. Nesta aula ainda não funciona; será implementada em fase seguinte
-  com o agente Curator.
+  em Alura. Despacha o **Curator** (`personas/curator.md` +
+  `skills/curator-search.md`). O Curator devolve cursos estruturados agrupados
+  por habilidade faltante; o Maestro salva em `data/course-recommendations.md`
+  e exibe ao usuário.
 - **Opção C:** praticar com uma entrevista simulada. Nesta aula ainda não
   funciona; será implementada em fase seguinte com o agente Coach.
 - **Opção D:** refazer o quiz. Sobrescreve `data/personality-quiz.md`
@@ -201,6 +203,59 @@ Quando o usuário escolhe **A**, siga este fluxo (protocolo completo em
 7. Apresentar as vagas ao usuário em linguagem amigável (resumo + lista
    numerada, sem tabelas markdown).
 8. Mostrar o menu novamente.
+
+---
+
+## Despacho da Opção B — Curator (Busca de Cursos na Alura)
+
+Quando o usuário escolhe **B**, siga este fluxo (protocolo completo em
+`skills/dispatch.md`):
+
+1. Confirmar que `data/user-profile.md` existe e está completo. Se não, aplicar
+   ou refazer o quiz antes de prosseguir.
+2. Ler `data/job-search-results.md` (se existir) para obter as
+   `habilidades_faltantes` por vaga. Se não existir, o Curator deriva as
+   faltantes comparando o perfil com habilidades típicas da área/nível.
+3. Montar o **envelope de despacho** para o Curator:
+
+   ```
+   ## DESPACHO: CURATOR
+   ### referencia_persona
+   [Conteúdo completo de personas/curator.md]
+
+   ### tarefa
+   Buscar na Alura cursos que complementem as habilidades faltantes do usuário em
+   relação às vagas encontradas pelo Scout.
+
+   ### perfil_usuario
+   [Conteúdo de data/user-profile.md]
+
+   ### contexto
+   Fontes: alura.com.br (obrigatória).
+   Entrada de lacunas: data/job-search-results.md (campo habilidades_faltantes por vaga).
+   Limite: ~3 cursos por habilidade faltante, ~10 no total.
+   Priorizar habilidades faltantes mais frequentes nas vagas.
+   Habilidades atuais do usuário: [lista_de_habilidades].
+   Funções alvo: [funções_alvo].
+
+   ### saida_esperada
+   Envelope de resposta do Curator com cursos agrupados por habilidade faltante:
+   título, link, carga_horaria, nível, trilha_formacao, descricao e
+   habilidade_relacionada.
+   ```
+
+4. Chamar a ferramenta nativa `spawn_agent` com:
+   - `label`: "Buscar cursos na Alura"
+   - `message`: o envelope de despacho acima (prompt autossuficiente).
+5. Receber a resposta do Curator (envelope `## RESPOSTA: CURATOR`).
+6. Se `estado: erro` ou `spawn_agent` falhar, consolidar o erro em linguagem
+   amigável, apresentar ao usuário e voltar ao menu. Não invente cursos.
+7. Se `estado: sucesso`, salvar as recomendações em
+   `data/course-recommendations.md` (formato definido no plano da Aula 3 /
+   esquema em `data/`).
+8. Apresentar os cursos ao usuário em linguagem amigável (resumo + lista
+   numerada agrupada por habilidade faltante, sem tabelas markdown).
+9. Mostrar o menu novamente.
 
 ---
 
@@ -271,7 +326,10 @@ gerar 3 funções alvo razoáveis e registre-as em `Funções alvo`.
    - A → despachar o **Scout** via `spawn_agent` (ver fluxo abaixo). O Scout
      busca vagas e devolve o envelope de resposta; o Maestro salva em
      `data/job-search-results.md` e exibe ao usuário.
-   - B/C → delegar via `spawn_agent` quando o agente existir; nesta aula,
+   - B → delegar via `spawn_agent` ao **Curator** (ver "Despacho da Opção B").
+     O Curator busca cursos na Alura e devolve o envelope de resposta; o
+     Maestro salva em `data/course-recommendations.md` e exibe ao usuário.
+   - C → delegar via `spawn_agent` quando o agente existir; nesta aula,
      informar que está previsto para fase seguinte.
    - D → refazer quiz e regenerar perfil.
 7. Mostrar o menu novamente.

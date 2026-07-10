@@ -103,8 +103,18 @@ O agente despachado retorna isto:
 - O Maestro salva os resultados em `data/job-search-results.md`.
 
 ### Curator (busca de cursos)
-- Entrada: perfil do usuário e habilidades que precisam ser desenvolvidas.
-- Saída: recomendações de cursos (foco em Alura).
+- Entrada: perfil do usuário + habilidades faltantes (de
+  `data/job-search-results.md`, campo `habilidades_faltantes` por vaga).
+- Saída: recomendações de cursos (foco em Alura), agrupadas por habilidade
+  faltante.
+- Fonte obrigatória: **Alura** (`alura.com.br`).
+- Skill usada: `skills/curator-search.md`. Persona: `personas/curator.md`.
+- O Maestro salva os resultados em `data/course-recommendations.md`.
+- Quando o usuário digitar "B", o Maestro deve construir o envelope de
+  despacho, chamar `spawn_agent` com o prompt de despacho, analisar a resposta
+  do Curator, salvar as recomendações em `data/course-recommendations.md`,
+  exibir os cursos ao usuário e retornar ao menu. Se `spawn_agent` falhar, o
+  Maestro deve dizer ao usuário o que deu errado e retornar ao menu.
 
 ### Coach (simulação de entrevistas)
 - Entrada: perfil do usuário e contexto da vaga ou objetivo de entrevista.

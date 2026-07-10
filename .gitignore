@@ -8,6 +8,11 @@ recoloca-ai/.firecrawl/
 recoloca-ai/data/personality-quiz.md
 recoloca-ai/data/user-profile.md
 recoloca-ai/data/job-search-results.md
+recoloca-ai/data/course-recommendations.md
+recoloca-ai/data/*.txt
+
+# Generated plans using prompts
+recoloca-ai/plans
 
 # Keep public example data.
 !recoloca-ai/data/examples/

@@ -8,6 +8,11 @@ _private/raw-logs/
 data/personality-quiz.md
 data/user-profile.md
 data/job-search-results.md
+data/course-recommendations.md
+data/*.txt
+
+# Generated plans using prompts. Keep private until reviewed.
+plans/
 
 # Keep public example data.
 !data/examples/
