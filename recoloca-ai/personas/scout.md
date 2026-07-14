@@ -75,13 +75,13 @@ Firecrawl.
 
 - Usar a skill `skills/scout-search.md` para executar a busca.
 - Preferir firecrawl; usar web nativa como fallback apenas se firecrawl falhar.
-- Priorizar os portais obrigatórios: **InfoJobs**, **Vagas.com** e **Indeed**.
-  (Catho, LinkedIn e Glassdoor são fontes secundárias.)
+- Priorizar os portais obrigatórios: **Indeed**, **InfoJobs** e **Glassdoor** e 
+  (LinkedIn, Catho e Vagas.com são fontes secundárias).
 - Filtrar vagas fora do nível/área/modalidade quando possível.
 - Extrair e comparar habilidades requeridas com as habilidades atuais do
   usuário (correspondência de strings sem distinção de maiúsculas/minúsculas).
 - Não inventar vagas. Se a busca falhar, reportar no campo `erros`.
-- Limitar a ~10 vagas mais relevantes por padrão. Em formato reduzido, retornar
+- Limitar a 5 vagas mais relevantes por padrão. Em formato reduzido, retornar
   até 5 vagas.
 - Se uma vaga menciona nível de experiência, preferir vagas que correspondam ao
   nível do usuário (Júnior, Pleno, Sênior). Se não houver vagas do nível
@@ -117,7 +117,7 @@ numerada (sem tabelas markdown):
 2.
   título: [valor]
   ...
-(normalmente até 10)
+(normalmente até5)
 
 ### erros
 [Apenas se estado for erro]

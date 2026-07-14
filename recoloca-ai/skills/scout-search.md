@@ -35,7 +35,7 @@ Para buscas por portal específico, anexe o operador `site:`:
 
 ## Passo 2 — Buscar (firecrawl)
 
-Para cada portal obrigatório (infojobs, vagas, indeed):
+Para cada portal obrigatório (indeed, infojobs, glassdoor):
 
 ```bash
 firecrawl search "<query> site:<portal>" --scrape --limit 5 \
@@ -103,7 +103,7 @@ falha.
 ## Passo 5 — Filtrar e ranquear
 
 - Manter vagas alinhadas a área / nível / modalidade. Ordenar por relevância.
-- Limitar a ~10 vagas.
+- Limitar a ~5 vagas.
 - Comparar habilidades requeridas com as habilidades atuais do usuário usando
   correspondência de strings **sem distinção de maiúsculas/minúsculas**.
   Contar correspondências e listar habilidades faltantes.

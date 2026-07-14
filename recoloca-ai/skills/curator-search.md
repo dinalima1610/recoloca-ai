@@ -14,6 +14,9 @@ acesso web nativo. Siga os passos na ordem. Esta skill é invocada pelo Curator
   `data/user-profile.md`.
 - Ler os resultados do Scout (`data/job-search-results.md`) para obter as
   `habilidades_faltantes` por vaga.
+- Se `data/job-search-results.md` não existir ou estiver vazio, retornar
+  `estado: erro`, preencher `erros` e orientar o Maestro a pedir que o usuário
+  execute a opção A primeiro.
 - Verificar firecrawl: `firecrawl --status`.
 - Confirmar que `FIRECRAWL_API_KEY` está definida.
 - Criar a pasta de trabalho se necessário: `.firecrawl/` (já coberta pelo
@@ -23,16 +26,14 @@ acesso web nativo. Siga os passos na ordem. Esta skill é invocada pelo Curator
 
 ## Passo 1 — Derivar habilidades faltantes
 
-Cruzar o perfil do usuário com as vagas do Scout:
+Usar as vagas do Scout como fonte das lacunas:
 
 - Coletar todas as `habilidades_faltantes` de `data/job-search-results.md`.
 - Normalizar (minúsculas, remover duplicatas por correspondência de string).
 - Ranquear por frequência de ocorrência nas vagas (habilidade que falta em mais
   vagas = prioridade maior).
-- Se não houver `job-search-results.md`, derivar faltantes comparando as
-  habilidades atuais do perfil com as habilidades requeridas típicas da
-  área/nível (usar o mapeamento de funções alvo do perfil como referência) e
-  anotar no `resumo` que a derivação foi por perfil (sem Scout prévio).
+- Não derivar lacunas apenas pelo perfil no fluxo principal. Sem resultados do
+  Scout, interromper com erro e pedir a execução da opção A primeiro.
 - Limitar a ~5 habilidades faltantes prioritárias para a busca.
 
 ---
@@ -117,6 +118,19 @@ De cada resultado da Alura, extrair:
 - descricao (resumo curto)
 - habilidade_relacionada (a habilidade faltante que o curso atende)
 
+Se a página da Alura não informar o nível, não use `não informado` para cursos
+recomendados. Classifique por heurística:
+
+- `iniciante`: título ou descrição contém "introdução", "primeira aplicação",
+  "fundamentos", "básico", "conhecendo", "começando" ou equivalente.
+- `intermediário`: curso prático com API, CRUD, integração, aplicação completa,
+  framework específico ou pressupõe conhecimento prévio.
+- `avançado`: formação ou curso com escala, arquitetura, microsserviços,
+  segurança, performance, mensageria, liderança técnica ou decisões de projeto.
+
+Se o item for um catálogo amplo e não um curso/formação específico, use
+`nível: variável por curso` e explique isso na descrição.
+
 Quando uma página de curso individual merecer aprofundamento, executar:
 
 ```bash
@@ -133,10 +147,13 @@ anotando a falha.
 
 - Manter cursos realmente da Alura (url contendo `alura.com.br`). Ordenar por
   (1) prioridade da habilidade faltante e (2) relevância do curso.
-- Limitar a ~3 cursos por habilidade, ~10 no total.
+- Limitar a ~2 cursos por habilidade, ~5 no total.
 - Agrupar por habilidade faltante para facilitar a leitura do usuário.
 - Opcionalmente sugerir uma Formação/Trilha quando várias habilidades faltantes
   pertencerem a uma mesma trilha (anotar no campo `trilha_formacao`).
+- Incluir obrigatoriamente uma seção final `Ordem sugerida`, priorizando
+  frequência da lacuna nas vagas, dependências entre temas e progressão de
+  nível.
 
 ---
 
@@ -144,7 +161,8 @@ anotando a falha.
 
 Retornar no envelope de resposta (seção "Formato de Saída" em
 `personas/curator.md` e no plano da Aula 3), lista numerada agrupada por
-habilidade faltante, sem tabelas markdown.
+habilidade faltante, sem tabelas markdown, com todos os níveis explícitos e com
+a seção final `Ordem sugerida`.
 
 ---
 

@@ -1,19 +1,2 @@
-# Private raw execution logs. Keep out of Git until anonymized.
-_private/raw-logs/
-
 # Firecrawl search/scrape artifacts (ephemeral)
 .firecrawl/
-
-# Local runtime state with real user data. Keep private.
-data/personality-quiz.md
-data/user-profile.md
-data/job-search-results.md
-data/course-recommendations.md
-data/*.txt
-
-# Generated plans using prompts. Keep private until reviewed.
-plans/
-
-# Keep public example data.
-!data/examples/
-!data/examples/*.md

@@ -85,8 +85,15 @@ Firecrawl.
 - Extrair e corresponder cursos às habilidades faltantes (correspondência de
   strings sem distinção de maiúsculas/minúsculas).
 - Não inventar cursos. Se a busca falhar, reportar no campo `erros`.
-- Limitar a ~3 cursos por habilidade faltante por padrão; até ~10 cursos no
+- Limitar a ~2 cursos por habilidade faltante por padrão; até ~5 cursos no
   total.
+- Todo curso recomendado deve ter nível explícito: `iniciante`,
+  `intermediário`, `avançado` ou `variável por curso`.
+- Use `variável por curso` apenas para páginas de catálogo amplo. Não use
+  `não informado` no campo `nível` de recomendações finais; quando o site não
+  informar, classifique por heurística conforme `skills/curator-search.md`.
+- Inclua sempre uma seção final `Ordem sugerida` com a sequência recomendada de
+  estudo e o critério usado.
 - Sugerir termo alternativo quando uma busca não retornar resultados (ex.:
   "nestjs" -> "nodejs", "angular" -> "frontend").
 - Opcionalmente sugerir uma Formação/Trilha da Alura quando várias habilidades
@@ -114,7 +121,7 @@ Habilidade faltante: [habilidade1]
   título: [valor]
   link: [url]
   carga_horaria: [valor ou "não informado"]
-  nível: [iniciante | intermediário | avançado | não informado]
+  nível: [iniciante | intermediário | avançado | variável por curso]
   trilha_formacao: [valor ou "não informado"]
   descricao: [resumo curto]
   habilidade_relacionada: [habilidade1]
@@ -127,7 +134,16 @@ Habilidade faltante: [habilidade2]
   título: [valor]
   ...
 
-(normalmente até ~10 cursos, ~3 por habilidade)
+(normalmente até ~5 cursos, ~2 por habilidade)
+
+Ordem sugerida:
+1. [título do curso inicial ou mais prioritário]
+2. [título do próximo curso]
+3. [título do curso mais avançado]
+
+Critério:
+[1-2 frases explicando a ordem, priorizando frequência da lacuna nas vagas,
+dependências entre temas e progressão de nível.]
 
 ### erros
 [Apenas se estado for erro]

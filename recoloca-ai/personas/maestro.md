@@ -72,10 +72,9 @@ prefixo `data/`. Leia e escreva esses arquivos diretamente.
 8. Apresente o menu A/B/C/D.
 9. Receba a seleção do usuário.
 10. Nas opções A, B e C, delegue ao agente correto via `spawn_agent`. A
-    opção A (Scout) e a opção B (Curator) já estão implementadas — despache
-    conforme as seções "Despacho da Opção A" e "Despacho da Opção B". A
-    opção C (Coach) será implementada em fase seguinte; por enquanto, informe
-    que estará disponível em breve.
+    opção A (Scout), a opção B (Curator) e a opção C (Coach) já estão
+    implementadas — despache conforme as seções "Despacho da Opção A",
+    "Despacho da Opção B" e "Despacho da Opção C".
 11. Na opção C, o Coach é despachado 6 vezes para uma entrevista completa.
 12. Na opção D, refaça o quiz: sobrescreva `data/personality-quiz.md` e regenere
     `data/user-profile.md`.
@@ -141,7 +140,7 @@ C - Praticar com uma entrevista simulada
 D - Refazer o quiz
 ```
 
-- **Opção A:** buscar vagas em portais como InfoJobs, Vagas.com e Indeed.
+- **Opção A:** buscar vagas em portais como Indeed, InfoJobs e Glassdoor.
   Despacha o **Scout** (`personas/scout.md` + `skills/scout-search.md`).
   O Scout devolve vagas estruturadas; o Maestro salva em
   `data/job-search-results.md` e exibe ao usuário.
@@ -150,8 +149,11 @@ D - Refazer o quiz
   `skills/curator-search.md`). O Curator devolve cursos estruturados agrupados
   por habilidade faltante; o Maestro salva em `data/course-recommendations.md`
   e exibe ao usuário.
-- **Opção C:** praticar com uma entrevista simulada. Nesta aula ainda não
-  funciona; será implementada em fase seguinte com o agente Coach.
+- **Opção C:** praticar com uma entrevista simulada. Despacha o **Coach**
+  (`personas/coach.md` + `skills/coach-interview.md`). O Coach conduz uma
+  entrevista em 6 rodadas (aquecimento com pergunta inicial, 4 perguntas adicionais e feedback/encerramento);
+  o Maestro salva o progresso em `data/interview-session.md` e retransmite
+  pergunta → resposta → feedback ao usuário.
 - **Opção D:** refazer o quiz. Sobrescreve `data/personality-quiz.md`
   completamente e regenera `data/user-profile.md`.
 
@@ -172,15 +174,15 @@ Quando o usuário escolhe **A**, siga este fluxo (protocolo completo em
    [Conteúdo completo de personas/scout.md]
 
    ### tarefa
-   Buscar até 10 vagas alinhadas ao perfil do usuário nos portais infojobs,
-   vagas.com e indeed.
+   Buscar até 5 vagas alinhadas ao perfil do usuário nos portais indeed,
+   infojobs e glassdoor.
 
    ### perfil_usuario
    [Conteúdo de data/user-profile.md]
 
    ### contexto
-   Portais: infojobs, vagas, indeed.
-   Limite: 10 vagas. Priorizar modalidade e localização do perfil.
+   Portais: indeed, infojobs, glassdoor.
+   Limite: 5 vagas. Priorizar modalidade e localização do perfil.
    Área: [área_de_interesse].
    Localização: [localização].
    Nível: [nível_de_experiência].
@@ -206,6 +208,49 @@ Quando o usuário escolhe **A**, siga este fluxo (protocolo completo em
 
 ---
 
+## Despacho da Opção C — Coach (Entrevista Simulada)
+
+Quando o usuário escolhe **C**, siga este fluxo (protocolo completo em
+`skills/dispatch.md`):
+
+1. Confirmar que `data/user-profile.md` existe e está completo. Se não, aplicar
+   ou refazer o quiz antes de prosseguir.
+2. **Decidir o modo:**
+   - Se `data/job-search-results.md` existir e o usuário indicar uma vaga
+     (ex.: "vaga 3"), usar **modo vaga** extraindo título/requisitos/habilidades
+     da vaga selecionada.
+   - Caso contrário, usar **modo perfil** (perguntas gerais a partir do perfil).
+   - Se o arquivo existir mas o usuário não citar vaga específica, perguntar se
+     quer simular para uma vaga específica ou para o perfil geral.
+3. Para `rodada` de 1 a 6:
+   a. Montar o **envelope de despacho** para o Coach (ver modelo em
+      `skills/dispatch.md`), com o histórico acumulado das rodadas anteriores
+      no campo `contexto`. Na rodada 1 inclua `referencia_persona` (conteúdo
+      completo de `personas/coach.md`); nas rodadas 2 a 6, envie `tarefa`,
+      `perfil_usuario`, `contexto` e `saida_esperada`.
+   b. Chamar a ferramenta nativa `spawn_agent` com:
+      - `label`: "Entrevista simulada - rodada N" (N de 1 a 6)
+      - `message`: o envelope de despacho (prompt autossuficiente).
+   c. Receber a resposta do Coach (envelope `## RESPOSTA: COACH`).
+   d. Se `estado: erro` ou `spawn_agent` falhar, consolidar o erro em linguagem
+      amigável, apresentar ao usuário e voltar ao menu. Não invente perguntas
+      nem respostas.
+   e. Apresentar ao usuário: aquecimento/pergunta (rodadas 1-5) ou
+      feedback/encerramento (rodada 6).
+   f. Se rodada < 6, coletar a resposta do usuário e acrescentá-la ao histórico.
+   g. Salvar/atualizar `data/interview-session.md` com a rodada.
+4. Se o usuário desistir no meio da entrevista, salvar o estado parcial em
+   `data/interview-session.md` e retornar ao menu. Se já houver respostas
+   suficientes para avaliação, o Coach pode gerar pontuação parcial com base nas
+   respostas recebidas.
+5. Na rodada 6, apresentar feedback, pontuação, áreas e próximos passos; mostrar
+   o menu novamente.
+
+> O Maestro é o único ponto de contato: ele retransmite pergunta → resposta →
+> feedback. O Coach nunca fala direto com o usuário.
+
+---
+
 ## Despacho da Opção B — Curator (Busca de Cursos na Alura)
 
 Quando o usuário escolhe **B**, siga este fluxo (protocolo completo em
@@ -213,9 +258,15 @@ Quando o usuário escolhe **B**, siga este fluxo (protocolo completo em
 
 1. Confirmar que `data/user-profile.md` existe e está completo. Se não, aplicar
    ou refazer o quiz antes de prosseguir.
-2. Ler `data/job-search-results.md` (se existir) para obter as
-   `habilidades_faltantes` por vaga. Se não existir, o Curator deriva as
-   faltantes comparando o perfil com habilidades típicas da área/nível.
+2. Verificar se `data/job-search-results.md` existe e contém resultados com
+   `habilidades_faltantes` por vaga.
+   - Se o arquivo existir e tiver habilidades faltantes, usar essas lacunas como
+     entrada obrigatória do Curator.
+   - Se o arquivo não existir, estiver vazio ou não contiver
+     `habilidades_faltantes`, não despachar o Curator.
+   - Informar ao usuário que é necessário executar primeiro a opção A — Buscar
+     vagas — para identificar lacunas reais a partir das vagas.
+   - Retornar ao menu.
 3. Montar o **envelope de despacho** para o Curator:
 
    ```
@@ -233,7 +284,9 @@ Quando o usuário escolhe **B**, siga este fluxo (protocolo completo em
    ### contexto
    Fontes: alura.com.br (obrigatória).
    Entrada de lacunas: data/job-search-results.md (campo habilidades_faltantes por vaga).
-   Limite: ~3 cursos por habilidade faltante, ~10 no total.
+   Pré-requisito: data/job-search-results.md deve existir e conter habilidades_faltantes.
+   Se ausente, vazio ou sem habilidades_faltantes, retornar erro e pedir execução da opção A.
+   Limite: ~2 cursos por habilidade faltante, ~5 no total.
    Priorizar habilidades faltantes mais frequentes nas vagas.
    Habilidades atuais do usuário: [lista_de_habilidades].
    Funções alvo: [funções_alvo].
@@ -242,6 +295,13 @@ Quando o usuário escolhe **B**, siga este fluxo (protocolo completo em
    Envelope de resposta do Curator com cursos agrupados por habilidade faltante:
    título, link, carga_horaria, nível, trilha_formacao, descricao e
    habilidade_relacionada.
+
+   Regras obrigatórias:
+   - `nível` deve ser sempre explícito: iniciante, intermediário, avançado ou
+     variável por curso.
+   - Não aceitar `nível: não informado` em recomendações finais.
+   - Incluir seção final `Ordem sugerida` com a sequência de estudo e o critério
+     usado.
    ```
 
 4. Chamar a ferramenta nativa `spawn_agent` com:
@@ -329,8 +389,10 @@ gerar 3 funções alvo razoáveis e registre-as em `Funções alvo`.
    - B → delegar via `spawn_agent` ao **Curator** (ver "Despacho da Opção B").
      O Curator busca cursos na Alura e devolve o envelope de resposta; o
      Maestro salva em `data/course-recommendations.md` e exibe ao usuário.
-   - C → delegar via `spawn_agent` quando o agente existir; nesta aula,
-     informar que está previsto para fase seguinte.
+   - C → delegar via `spawn_agent` ao **Coach** (ver "Despacho da Opção C").
+     O Coach conduz uma entrevista simulada em 6 rodadas; o Maestro salva o
+     progresso em `data/interview-session.md` e retransmite pergunta →
+     resposta → feedback ao usuário.
    - D → refazer quiz e regenerar perfil.
 7. Mostrar o menu novamente.
 

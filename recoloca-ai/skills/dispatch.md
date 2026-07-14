@@ -97,8 +97,8 @@ O agente despachado retorna isto:
 - Saída: lista de vagas com título, empresa, local, modalidade, link,
   requisitos, habilidades correspondentes, habilidades faltantes e contagem de
   correspondência.
-- Fontes obrigatórias desta aula: **InfoJobs**, **Vagas.com** e **Indeed**.
-  Fontes secundárias (opcionais): Catho, LinkedIn e Glassdoor.
+- Fontes obrigatórias desta aula: **Indeed**, **InfoJobs** e **Glassdoor**.
+  Fontes secundárias (opcionais): LinkedIn, Catho e Vagas.com.
 - Skill usada: `skills/scout-search.md`. Persona: `personas/scout.md`.
 - O Maestro salva os resultados em `data/job-search-results.md`.
 
@@ -106,7 +106,9 @@ O agente despachado retorna isto:
 - Entrada: perfil do usuário + habilidades faltantes (de
   `data/job-search-results.md`, campo `habilidades_faltantes` por vaga).
 - Saída: recomendações de cursos (foco em Alura), agrupadas por habilidade
-  faltante.
+  faltante, com nível explícito (`iniciante`, `intermediário`, `avançado` ou
+  `variável por curso`) e seção final obrigatória `Ordem sugerida` com critério
+  de ordenação.
 - Fonte obrigatória: **Alura** (`alura.com.br`).
 - Skill usada: `skills/curator-search.md`. Persona: `personas/curator.md`.
 - O Maestro salva os resultados em `data/course-recommendations.md`.
@@ -117,10 +119,25 @@ O agente despachado retorna isto:
   Maestro deve dizer ao usuário o que deu errado e retornar ao menu.
 
 ### Coach (simulação de entrevistas)
-- Entrada: perfil do usuário e contexto da vaga ou objetivo de entrevista.
-- Saída: respostas do ciclo de simulação de entrevista.
-- Observação: o despacho sequencial do Coach usa 6 despachos para entrevista
-  completa (ver abaixo).
+- Entrada: perfil do usuário (data/user-profile.md) + (opcional) vaga
+  selecionada de `data/job-search-results.md`.
+- Saída: aquecimento com pergunta inicial, 4 perguntas adicionais,
+  feedback/encerramento, pontuação 1-10, 2-3 áreas de melhoria e próximos
+  passos.
+- **Sem fontes web**: o Coach não usa firecrawl nem acesso web. Ele raciocina
+  apenas a partir do perfil e/ou da vaga recebidos.
+- Skill usada: `skills/coach-interview.md`. Persona: `personas/coach.md`.
+- O Maestro salva a sessão em `data/interview-session.md`.
+- Despacho **sequencial de 6 rodadas**, cada uma com o histórico acumulado no
+  `contexto`. Na rodada 1 inclui `referencia_persona` (conteúdo completo de
+  `personas/coach.md`); nas rodadas 2 a 6, o Maestro envia `tarefa`,
+  `perfil_usuario`, `contexto` e `saida_esperada`.
+- Quando o usuário digitar "C", o Maestro decide o modo (vaga ou perfil),
+  monta o envelope de despacho por rodada, chama `spawn_agent` com
+  `label: "Entrevista simulada - rodada N"`, analisa a resposta do Coach,
+  salva o progresso em `data/interview-session.md`, retransmite pergunta →
+  resposta → feedback ao usuário e retorna ao menu. Se `spawn_agent` falhar, o
+  Maestro deve dizer ao usuário o que deu errado e retornar ao menu.
 
 ---
 
@@ -129,7 +146,7 @@ O agente despachado retorna isto:
 Para uma entrevista completa, o Maestro despacha o Coach 6 vezes, em sequência,
 cada um com o contexto acumulado da etapa anterior:
 
-1. Aquecimento e quebra-gelo (apresentação e expectativas).
+1. Aquecimento e pergunta inicial (apresentação, expectativas e trajetória).
 2. Pergunta comportamental 1 (soft skills).
 3. Pergunta técnica 1 (stack do perfil).
 4. Pergunta técnica 2 (aprofundamento em função alvo).
