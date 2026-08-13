@@ -1,10 +1,10 @@
-# Recoloca AI
+# Recoloca AI 💼
 
 Projeto desenvolvido durante uma imersão com IA proporcionada pela Alura https://www.alura.com.br/, com foco em agentes conversacionais aplicados à recolocação e ao desenvolvimento de carreira.
 
 O **Recoloca AI** organiza personas, skills, planos de aula e arquivos de estado em Markdown para conduzir um fluxo de apoio profissional com múltiplos agentes.
 
-## Visão Geral
+## 🔎 Visão Geral
 
 O projeto usa o **Maestro** como ponto único de contato com o usuário. Ele conduz o quiz inicial, consolida o perfil profissional e despacha tarefas especializadas para outros agentes.
 
@@ -18,13 +18,13 @@ Agentes previstos no roteiro:
 A quarta aula, relacionada ao agente **Coach**, não foi realizada durante a imersão, ficou como sugestão de implementação para completar o roteiro proposto.
 O agente Coach foi implementado após a finalização da imersão, seguindo dicas sugeridas pelos instrutores.
 
-## Origem dos Planos e Agentes
+## 📚 Origem dos Planos e Agentes
 
 Os arquivos `PLAN-AULA-?-by-[model].md` foram inicialmente gerados a partir de prompts e posteriormente complementados durante a evolução do projeto. Como sugestão, os instrutores publicaram os planos gerados para a gravação da imersão.
 
 A partir desses planos, foram criados os arquivos de agentes, personas, skills, estruturas de dados e evidências presentes no projeto.
 
-## Menu Principal
+## 🧭 Menu Principal
 
 ```text
 A - Buscar vagas
@@ -33,7 +33,7 @@ C - Praticar com uma entrevista simulada
 D - Refazer o quiz
 ```
 
-## Como Funciona
+## ⚙️ Como Funciona
 
 1. O usuário interage com o Maestro.
 2. O Maestro verifica ou conduz o quiz de perfil.
@@ -42,7 +42,7 @@ D - Refazer o quiz
 5. As opções A, B e C são delegadas para agentes especializados.
 6. Os resultados são persistidos em arquivos Markdown dentro de `data/`.
 
-## Demonstração
+## 🎬 Demonstração
 
 ![Fluxo do Recoloca AI](docs/assets/recoloca-ai-demo.png)
 
@@ -53,7 +53,7 @@ D - Refazer o quiz
 | Recomendações de cursos com Curator | [Ver print](docs/assets/opcao-b-cursos.png) |
 | Entrevista simulada com Coach | [Ver print](docs/assets/opcao-c-entrevista.png) |
 
-## Conteúdos Praticados e Conceitos Aprendidos
+## ✨ Conteúdos Praticados e Conceitos Aprendidos
 
 Durante o desenvolvimento do Recoloca AI, foram praticados conceitos de
 orquestração de agentes, definição de personas, uso de skills especializadas e
@@ -84,7 +84,7 @@ Principais pontos trabalhados:
 - Persistência de resultados intermediários para permitir continuidade entre
   execuções.
 
-## Estrutura do Projeto
+## 📂 Estrutura do Projeto
 
 ```text
 recoloca-ai/
@@ -116,9 +116,9 @@ recoloca-ai/
 
 ```
 
-## Personas
+## 👥 Personas
 
-### Maestro
+### 🎼 Maestro
 
 Arquivo: `personas/maestro.md`
 
@@ -131,7 +131,7 @@ Responsável por:
 - Despacho para Scout, Curator e Coach
 - Consolidação das respostas para o usuário
 
-### Scout
+### 🔍 Scout
 
 Arquivo: `personas/scout.md`
 
@@ -146,7 +146,7 @@ Busca vagas alinhadas ao perfil do usuário em portais como:
 
 A saída é salva em `data/job-search-results.md`.
 
-### Curator
+### 🎓 Curator
 
 Arquivo: `personas/curator.md`
 
@@ -154,7 +154,7 @@ Busca cursos na Alura com base nas habilidades faltantes identificadas nas vagas
 
 A saída é salva em `data/course-recommendations.md`.
 
-### Coach
+### 🎤 Coach
 
 Arquivo: `personas/coach.md`
 
@@ -171,14 +171,14 @@ A sessão é salva em `data/interview-session.md`.
 
 No roteiro da imersão, esta etapa ficou como sugestão para completar o fluxo proposto.
 
-## Skills
+## 🧩 Skills
 
 - `skills/dispatch.md`: protocolo de despacho entre Maestro e agentes especializados
 - `skills/scout-search.md`: busca, extração, filtro e ranqueamento de vagas
 - `skills/curator-search.md`: busca de cursos na Alura
 - `skills/coach-interview.md`: roteiro da entrevista simulada
 
-## Ferramentas Necessárias
+## 🛠️ Ferramentas Necessárias
 
 Para executar os fluxos conforme descritos nos arquivos do projeto, é necessário um ambiente de agentes capaz de ler arquivos Markdown, manter contexto conversacional e despachar tarefas para agentes especializados.
 
@@ -252,7 +252,7 @@ firecrawl scrape "<url_da_vaga>" -o .firecrawl/vaga.md
 firecrawl scrape "<url_do_curso>" -o .firecrawl/curso.md
 ```
 
-## Arquivos de Estado e Privacidade
+## 🔐 Arquivos de Estado e Privacidade
 
 Os arquivos em `data/` são reais e armazenam o estado local da execução:
 
@@ -263,7 +263,7 @@ Os arquivos em `data/` são reais e armazenam o estado local da execução:
 - `interview-session.md`: histórico da entrevista simulada
 
 
-## Como Executar
+## 🚀 Como Executar
 
 Este projeto é executado em um ambiente de agentes, não por meio de um servidor, API ou aplicação tradicional.
 
@@ -337,7 +337,7 @@ data/course-recommendations.md
 data/interview-session.md
 ```
 
-## Observação sobre Execução
+## 📝 Observação sobre Execução
 
 Este projeto não contém uma aplicação executável tradicional, API, frontend ou manifesto de dependências. 
 Não há scripts em nenhuma linguagem de programação, scripts de shell ou qualquer código para implementar os agentes, somente scripts artefatos auxiliares do Firecrawl.
@@ -348,10 +348,9 @@ O agente principal é capaz de interpretar `AGENTS.md`, adotar a persona Maestro
 
 Os agentes não devem inventar dados. Quando uma busca ou ferramenta falhar, a falha deve ser registrada no campo `erros`.
 
----
-
-## Autor
+## 👤 Autor
 
 Desenvolvido por **Diná Andrade Lima**
-- **LinkedIn:** https://www.linkedin.com/in/diná-andrade-lima/
-- **GitHub:** [@dinalima1610](https://github.com/dinalima1610)
+
+*   🔗 [**LinkedIn**](https://www.linkedin.com/in/din%C3%A1-andrade-lima/)
+*   📂 [**GitHub**](https://github.com/dinalima1610)
